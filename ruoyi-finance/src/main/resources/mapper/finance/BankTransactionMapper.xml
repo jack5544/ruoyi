@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.BankTransactionMapper">
+
+    <resultMap type="BankTransaction" id="BankTransactionResult">
+        <result property="id"           column="id" />
+        <result property="bankId"       column="bank_id" />
+        <result property="transDate"    column="trans_date" />
+        <result property="income"       column="income" />
+        <result property="expense"      column="expense" />
+        <result property="balance"      column="balance" />
+        <result property="counterpart"  column="counterpart" />
+        <result property="summary"      column="summary" />
+        <result property="uploadBatch"  column="upload_batch" />
+        <result property="createTime"   column="create_time" />
+        <result property="bankName"     column="bank_name" />
+    </resultMap>
+
+    <select id="selectBankTransactionById" parameterType="Long" resultMap="BankTransactionResult">
+        select t.*, b.bank_name
+        from bank_transaction t
+        left join bank_info b on t.bank_id = b.id
+        where t.id = #{id}
+    </select>
+
+    <select id="selectBankTransactionList" parameterType="BankTransaction" resultMap="BankTransactionResult">
+        select t.*, b.bank_name
+        from bank_transaction t
+        left join bank_info b on t.bank_id = b.id
+        <where>
+            <if test="bankId != null"> and t.bank_id = #{bankId}</if>
+            <if test="transDate != null"> and t.trans_date = #{transDate}</if>
+            <if test="uploadBatch != null and uploadBatch != ''"> and t.upload_batch = #{uploadBatch}</if>
+            <if test="counterpart != null and counterpart != ''"> and t.counterpart like '%' || #{counterpart} || '%'</if>
+            <if test="summary != null and summary != ''"> and t.summary like '%' || #{summary} || '%'</if>
+        </where>
+        order by t.trans_date desc, t.id desc
+    </select>
+
+    <insert id="batchInsertBankTransaction" parameterType="java.util.List">
+        insert into bank_transaction (bank_id, trans_date, income, expense, balance,
+            counterpart, summary, upload_batch)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.bankId}, #{item.transDate}, #{item.income}, #{item.expense},
+             #{item.balance}, #{item.counterpart}, #{item.summary}, #{item.uploadBatch})
+        </foreach>
+    </insert>
+
+    <delete id="deleteBankTransactionByBatch" parameterType="String">
+        delete from bank_transaction where upload_batch = #{uploadBatch}
+    </delete>
+
+    <!-- 按日汇总 -->
+    <select id="selectDailySummary" resultType="java.util.HashMap">
+        SELECT t.trans_date AS "transDate",
+               SUM(t.income) AS "totalIncome",
+               SUM(t.expense) AS "totalExpense",
+               (SELECT t2.balance FROM bank_transaction t2
+                WHERE t2.bank_id = #{bankId} AND t2.trans_date = t.trans_date
+                <if test="summary != null and summary != ''">AND t2.summary LIKE '%' || #{summary} || '%'</if>
+                ORDER BY t2.id DESC LIMIT 1) AS "endBalance"
+        FROM bank_transaction t
+        WHERE t.bank_id = #{bankId}
+          AND t.trans_date BETWEEN #{startDate}::date AND #{endDate}::date
+          <if test="summary != null and summary != ''">AND t.summary = #{summary}</if>
+        GROUP BY t.trans_date
+        ORDER BY t.trans_date
+    </select>
+
+    <!-- 按周汇总 -->
+    <select id="selectWeeklySummary" resultType="java.util.HashMap">
+        SELECT DATE_TRUNC('week', t.trans_date)::date AS "weekStart",
+               (DATE_TRUNC('week', t.trans_date) + INTERVAL '6 days')::date AS "weekEnd",
+               SUM(t.income) AS "totalIncome",
+               SUM(t.expense) AS "totalExpense",
+               SUM(t.income) - SUM(t.expense) AS "netAmount"
+        FROM bank_transaction t
+        WHERE t.bank_id = #{bankId}
+          AND t.trans_date BETWEEN #{startDate}::date AND #{endDate}::date
+          <if test="summary != null and summary != ''">AND t.summary = #{summary}</if>
+        GROUP BY DATE_TRUNC('week', t.trans_date)
+        ORDER BY "weekStart"
+    </select>
+
+    <!-- 某天明细 -->
+    <select id="selectTransactionDetail" resultMap="BankTransactionResult">
+        select t.*, b.bank_name
+        from bank_transaction t
+        left join bank_info b on t.bank_id = b.id
+        where t.bank_id = #{bankId} and t.trans_date = #{transDate}::date
+        order by t.id
+    </select>
+
+    <!-- 按摘要关键字查某日期范围的收支汇总 -->
+    <select id="selectSummaryByKeyword" resultType="java.util.HashMap">
+        SELECT COALESCE(SUM(t.income), 0) AS "totalIncome",
+               COALESCE(SUM(t.expense), 0) AS "totalExpense"
+        FROM bank_transaction t
+        WHERE t.bank_id = #{bankId}
+          AND t.trans_date BETWEEN #{startDate}::date AND #{endDate}::date
+          AND t.summary = #{summary}
+    </select>
+
+</mapper>

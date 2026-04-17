@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.ExtraProfitMapper">
+
+    <!-- 结果映射 -->
+    <resultMap type="ExtraProfit" id="ExtraProfitResult">
+        <result property="orderType"    column="order_type"    />
+        <result property="paymentTime"    column="payment_time"    />
+        <result property="platform"    column="platform"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="ancillaryOrderNum"    column="ancillary_order_num"
+        />
+        <result property="type"    column="type"    />
+        <result property="platformReceivable"
+                column="platform_receivable"    />
+        <result property="platformReceivableCny"
+                column="platform_receivable_cny"    />
+        <result property="originalAmount"    column="original_amount"    />
+        <result property="originalCurrency"    column="original_currency"
+        />
+        <result property="cnyReceivable"    column="cny_receivable"    />
+        <result property="ticketNum"    column="ticket_num"    />
+        <result property="airline"    column="airline"    />
+        <result property="departureTime"    column="departure_time"    />
+        <result property="priceAdjustmentType"
+                column="price_adjustment_type"    />
+        <result property="businessType"    column="business_type"    />
+        <result property="passengerName"    column="passenger_name"    />
+    </resultMap>
+
+    <!-- 通用查询字段 -->
+    <sql id="selectExtraProfitVo">
+        select order_type, payment_time, platform, order_num,
+               ancillary_order_num, type,
+               platform_receivable, platform_receivable_cny,
+               original_amount, original_currency,
+               cny_receivable, ticket_num, airline, departure_time,
+               price_adjustment_type,
+               business_type, passenger_name
+        from extra_profit
+    </sql>
+
+    <!-- 查询列表 -->
+    <select id="selectExtraProfitList" parameterType="ExtraProfit"
+            resultMap="ExtraProfitResult">
+        <include refid="selectExtraProfitVo"/>
+        <where>
+            <if test="platform != null and platform != ''"> and platform =
+                #{platform}</if>
+            <if test="orderNum != null and orderNum != ''"> and order_num =
+                #{orderNum}</if>
+            <if test="airline != null and airline != ''"> and airline =
+                #{airline}</if>
+            <if test="type != null and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+
+    <!-- 新增 -->
+    <insert id="insertExtraProfit" parameterType="ExtraProfit">
+        insert into extra_profit
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderType != null">order_type,</if>
+            <if test="paymentTime != null">payment_time,</if>
+            <if test="platform != null">platform,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="ancillaryOrderNum != null">ancillary_order_num,</if>
+            <if test="type != null">type,</if>
+            <if test="platformReceivable != null">platform_receivable,</if>
+            <if test="platformReceivableCny !=
+  null">platform_receivable_cny,</if>
+            <if test="originalAmount != null">original_amount,</if>
+            <if test="originalCurrency != null">original_currency,</if>
+            <if test="cnyReceivable != null">cny_receivable,</if>
+            <if test="ticketNum != null">ticket_num,</if>
+            <if test="airline != null">airline,</if>
+            <if test="departureTime != null">departure_time,</if>
+            <if test="priceAdjustmentType !=
+  null">price_adjustment_type,</if>
+            <if test="businessType != null">business_type,</if>
+            <if test="passengerName != null">passenger_name,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderType != null">#{orderType},</if>
+            <if test="paymentTime != null">#{paymentTime},</if>
+            <if test="platform != null">#{platform},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="ancillaryOrderNum != null">#{ancillaryOrderNum},</if>
+            <if test="type != null">#{type},</if>
+            <if test="platformReceivable !=
+  null">#{platformReceivable},</if>
+            <if test="platformReceivableCny !=
+  null">#{platformReceivableCny},</if>
+            <if test="originalAmount != null">#{originalAmount},</if>
+            <if test="originalCurrency != null">#{originalCurrency},</if>
+            <if test="cnyReceivable != null">#{cnyReceivable},</if>
+            <if test="ticketNum != null">#{ticketNum},</if>
+            <if test="airline != null">#{airline},</if>
+            <if test="departureTime != null">#{departureTime},</if>
+            <if test="priceAdjustmentType !=
+  null">#{priceAdjustmentType},</if>
+            <if test="businessType != null">#{businessType},</if>
+            <if test="passengerName != null">#{passengerName},</if>
+        </trim>
+    </insert>
+
+    <!-- 批量新增（重要！用于Excel导入） -->
+    <insert id="batchInsertExtraProfit" parameterType="java.util.List">
+        insert into extra_profit (order_type, payment_time, platform,
+        order_num, ancillary_order_num,
+        type, platform_receivable,
+        platform_receivable_cny, original_amount,
+        original_currency, cny_receivable,
+        ticket_num, airline, departure_time,
+        price_adjustment_type, business_type,
+        passenger_name)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderType}, #{item.paymentTime}, #{item.platform},
+            #{item.orderNum},
+            #{item.ancillaryOrderNum}, #{item.type},
+            #{item.platformReceivable}, #{item.platformReceivableCny},
+            #{item.originalAmount}, #{item.originalCurrency},
+            #{item.cnyReceivable}, #{item.ticketNum},
+            #{item.airline}, #{item.departureTime},
+            #{item.priceAdjustmentType}, #{item.businessType},
+            #{item.passengerName})
+        </foreach>
+    </insert>
+
+    <!-- 修改 -->
+    <update id="updateExtraProfit" parameterType="ExtraProfit">
+        update extra_profit
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderType != null">order_type = #{orderType},</if>
+            <if test="paymentTime != null">payment_time =
+                #{paymentTime},</if>
+            <if test="platform != null">platform = #{platform},</if>
+            <if test="ancillaryOrderNum != null">ancillary_order_num =
+                #{ancillaryOrderNum},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="platformReceivable != null">platform_receivable =
+                #{platformReceivable},</if>
+            <if test="platformReceivableCny != null">platform_receivable_cny
+                = #{platformReceivableCny},</if>
+            <if test="originalAmount != null">original_amount =
+                #{originalAmount},</if>
+            <if test="originalCurrency != null">original_currency =
+                #{originalCurrency},</if>
+            <if test="cnyReceivable != null">cny_receivable =
+                #{cnyReceivable},</if>
+            <if test="ticketNum != null">ticket_num = #{ticketNum},</if>
+            <if test="airline != null">airline = #{airline},</if>
+            <if test="departureTime != null">departure_time =
+                #{departureTime},</if>
+            <if test="priceAdjustmentType != null">price_adjustment_type =
+                #{priceAdjustmentType},</if>
+            <if test="businessType != null">business_type =
+                #{businessType},</if>
+            <if test="passengerName != null">passenger_name =
+                #{passengerName},</if>
+        </trim>
+        where order_num = #{orderNum}
+    </update>
+
+    <!-- 批量删除 -->
+    <delete id="deleteExtraProfitByOrderNums" parameterType="String">
+        delete from extra_profit where order_num in
+        <foreach item="orderNum" collection="array" open="(" separator=","
+                 close=")">
+            #{orderNum}
+        </foreach>
+    </delete>
+
+    <!-- 数据清洗：删除 platform_receivable_cny IS NULL 的记录 -->
+    <delete id="cleanExtraProfitData">
+        delete from extra_profit where platform_receivable_cny is null
+    </delete>
+
+</mapper>

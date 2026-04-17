@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.TicketProfitMapper">
+
+    <!-- 结果映射 -->
+    <resultMap type="TicketProfit" id="TicketProfitResult">
+        <result property="transactionTime"    column="transaction_time"
+        />
+        <result property="platform"    column="platform"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="xProductOrderNum"    column="x_product_order_num"
+        />
+        <result property="childOrderNum"    column="child_order_num"    />
+        <result property="infantOrderNum"    column="infant_order_num"    />
+        <result property="type"    column="type"    />
+        <result property="displayPrice"    column="display_price"    />
+        <result property="originalAmount"    column="original_amount"    />
+        <result property="originalCurrency"    column="original_currency"
+        />
+        <result property="cnyReceivable"    column="cny_receivable"    />
+        <result property="ticketNum"    column="ticket_num"    />
+        <result property="airline"    column="airline"    />
+        <result property="passengerName"    column="passenger_name"    />
+        <result property="flightNum"    column="flight_num"    />
+        <result property="priceAdjustType"    column="price_adjust_type"
+        />
+        <result property="priceAdjustDetail"    column="price_adjust_detail"
+        />
+        <result property="tripType"    column="trip_type"    />
+        <result property="includeBaggage"    column="include_baggage"    />
+        <result property="childQuantity"    column="child_quantity"    />
+        <result property="outboundProduct"    column="outbound_product"
+        />
+        <result property="returnProduct"    column="return_product"    />
+    </resultMap>
+
+    <!-- 通用查询字段 -->
+    <sql id="selectTicketProfitVo">
+        select transaction_time, platform, order_num, x_product_order_num,
+               child_order_num,
+               infant_order_num, type, display_price, original_amount,
+               original_currency,
+               cny_receivable, ticket_num, airline, passenger_name,
+               flight_num,
+               price_adjust_type, price_adjust_detail, trip_type,
+               include_baggage,
+               child_quantity, outbound_product, return_product, created_at
+        from ticket_profit
+    </sql>
+
+    <!-- 查询列表 -->
+    <select id="selectTicketProfitList" parameterType="TicketProfit"
+            resultMap="TicketProfitResult">
+        <include refid="selectTicketProfitVo"/>
+        <where>
+            <if test="platform != null and platform != ''"> and platform =
+                #{platform}</if>
+            <if test="orderNum != null and orderNum != ''"> and order_num =
+                #{orderNum}</if>
+            <if test="airline != null and airline != ''"> and airline =
+                #{airline}</if>
+            <if test="type != null and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+
+    <!-- 新增 -->
+    <insert id="insertTicketProfit" parameterType="TicketProfit">
+        insert into ticket_profit
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="transactionTime != null">transaction_time,</if>
+            <if test="platform != null">platform,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="xProductOrderNum != null">x_product_order_num,</if>
+            <if test="childOrderNum != null">child_order_num,</if>
+            <if test="infantOrderNum != null">infant_order_num,</if>
+            <if test="type != null">type,</if>
+            <if test="displayPrice != null">display_price,</if>
+            <if test="originalAmount != null">original_amount,</if>
+            <if test="originalCurrency != null">original_currency,</if>
+            <if test="cnyReceivable != null">cny_receivable,</if>
+            <if test="ticketNum != null">ticket_num,</if>
+            <if test="airline != null">airline,</if>
+            <if test="passengerName != null">passenger_name,</if>
+            <if test="flightNum != null">flight_num,</if>
+            <if test="priceAdjustType != null">price_adjust_type,</if>
+            <if test="priceAdjustDetail != null">price_adjust_detail,</if>
+            <if test="tripType != null">trip_type,</if>
+            <if test="includeBaggage != null">include_baggage,</if>
+            <if test="childQuantity != null">child_quantity,</if>
+            <if test="outboundProduct != null">outbound_product,</if>
+            <if test="returnProduct != null">return_product,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="transactionTime != null">#{transactionTime},</if>
+            <if test="platform != null">#{platform},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="xProductOrderNum != null">#{xProductOrderNum},</if>
+            <if test="childOrderNum != null">#{childOrderNum},</if>
+            <if test="infantOrderNum != null">#{infantOrderNum},</if>
+            <if test="type != null">#{type},</if>
+            <if test="displayPrice != null">#{displayPrice},</if>
+            <if test="originalAmount != null">#{originalAmount},</if>
+            <if test="originalCurrency != null">#{originalCurrency},</if>
+            <if test="cnyReceivable != null">#{cnyReceivable},</if>
+            <if test="ticketNum != null">#{ticketNum},</if>
+            <if test="airline != null">#{airline},</if>
+            <if test="passengerName != null">#{passengerName},</if>
+            <if test="flightNum != null">#{flightNum},</if>
+            <if test="priceAdjustType != null">#{priceAdjustType},</if>
+            <if test="priceAdjustDetail != null">#{priceAdjustDetail},</if>
+            <if test="tripType != null">#{tripType},</if>
+            <if test="includeBaggage != null">#{includeBaggage},</if>
+            <if test="childQuantity != null">#{childQuantity},</if>
+            <if test="outboundProduct != null">#{outboundProduct},</if>
+            <if test="returnProduct != null">#{returnProduct},</if>
+        </trim>
+    </insert>
+
+    <!-- 批量新增（重要！用于Excel导入） -->
+    <insert id="batchInsertTicketProfit" parameterType="java.util.List">
+        insert into ticket_profit (transaction_time, platform, order_num,
+        x_product_order_num,
+        child_order_num, infant_order_num, type,
+        display_price,
+        original_amount, original_currency,
+        cny_receivable, ticket_num,
+        airline, passenger_name, flight_num,
+        price_adjust_type,
+        price_adjust_detail, trip_type,
+        include_baggage, child_quantity,
+        outbound_product, return_product)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.transactionTime}, #{item.platform}, #{item.orderNum},
+            #{item.xProductOrderNum},
+            #{item.childOrderNum}, #{item.infantOrderNum}, #{item.type},
+            #{item.displayPrice},
+            #{item.originalAmount}, #{item.originalCurrency},
+            #{item.cnyReceivable}, #{item.ticketNum},
+            #{item.airline}, #{item.passengerName}, #{item.flightNum},
+            #{item.priceAdjustType},
+            #{item.priceAdjustDetail}, #{item.tripType},
+            #{item.includeBaggage}, #{item.childQuantity},
+            #{item.outboundProduct}, #{item.returnProduct})
+        </foreach>
+    </insert>
+
+    <!-- 修改 -->
+    <update id="updateTicketProfit" parameterType="TicketProfit">
+        update ticket_profit
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="transactionTime != null">transaction_time =
+                #{transactionTime},</if>
+            <if test="platform != null">platform = #{platform},</if>
+            <if test="xProductOrderNum != null">x_product_order_num =
+                #{xProductOrderNum},</if>
+            <if test="childOrderNum != null">child_order_num =
+                #{childOrderNum},</if>
+            <if test="infantOrderNum != null">infant_order_num =
+                #{infantOrderNum},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="displayPrice != null">display_price =
+                #{displayPrice},</if>
+            <if test="originalAmount != null">original_amount =
+                #{originalAmount},</if>
+            <if test="originalCurrency != null">original_currency =
+                #{originalCurrency},</if>
+            <if test="cnyReceivable != null">cny_receivable =
+                #{cnyReceivable},</if>
+            <if test="ticketNum != null">ticket_num = #{ticketNum},</if>
+            <if test="airline != null">airline = #{airline},</if>
+            <if test="passengerName != null">passenger_name =
+                #{passengerName},</if>
+            <if test="flightNum != null">flight_num = #{flightNum},</if>
+            <if test="priceAdjustType != null">price_adjust_type =
+                #{priceAdjustType},</if>
+            <if test="priceAdjustDetail != null">price_adjust_detail =
+                #{priceAdjustDetail},</if>
+            <if test="tripType != null">trip_type = #{tripType},</if>
+            <if test="includeBaggage != null">include_baggage =
+                #{includeBaggage},</if>
+            <if test="childQuantity != null">child_quantity =
+                #{childQuantity},</if>
+            <if test="outboundProduct != null">outbound_product =
+                #{outboundProduct},</if>
+            <if test="returnProduct != null">return_product =
+                #{returnProduct},</if>
+        </trim>
+        where order_num = #{orderNum}
+    </update>
+
+    <!-- 批量删除 -->
+    <delete id="deleteTicketProfitByOrderNums" parameterType="String">
+        delete from ticket_profit where order_num in
+        <foreach item="orderNum" collection="array" open="(" separator=","
+                 close=")">
+            #{orderNum}
+        </foreach>
+    </delete>
+
+    <!-- 数据清洗：删除不符合条件的记录 -->
+    <delete id="cleanTicketProfitData">
+        delete from ticket_profit
+        where type in ('改签', '二次行李', '选座-售后', '平台收取佣金')
+           or original_amount = 0
+    </delete>
+
+</mapper>

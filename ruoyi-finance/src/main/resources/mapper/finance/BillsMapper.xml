@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.BillsMapper">
+
+    <!-- 结果映射 -->
+    <resultMap type="Bills" id="BillsResult">
+        <result property="id"    column="id"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="platformOrderNo"    column="platform_order_no"
+        />
+        <result property="buyer"    column="buyer"    />
+        <result property="paymentType"    column="payment_type"    />
+        <result property="currency"    column="currency"    />
+        <result property="amount"    column="amount"    />
+        <result property="depositAccount"    column="deposit_account"    />
+        <result property="creditLimit"    column="credit_limit"    />
+        <result property="creditAccount"    column="credit_account"    />
+        <result property="cashAccount"    column="cash_account"    />
+        <result property="tempCreditAccount"    column="temp_credit_account"
+        />
+        <result property="cashWithdrawalLimit"
+                column="cash_withdrawal_limit"    />
+        <result property="availableBalance"    column="available_balance"
+        />
+        <result property="transactionTime"    column="transaction_time"
+        />
+        <result property="status"    column="status"    />
+        <result property="airline"    column="airline"    />
+    </resultMap>
+
+    <!-- 通用查询字段 -->
+    <sql id="selectBillsVo">
+        select id, order_no, platform_order_no, buyer, payment_type,
+               currency, amount,
+               deposit_account, credit_limit, credit_account, cash_account,
+               temp_credit_account,
+               cash_withdrawal_limit, available_balance, transaction_time,
+               status, airline, created_at
+        from bills
+    </sql>
+
+    <!-- 查询单条 -->
+    <select id="selectBillsById" parameterType="Long"
+            resultMap="BillsResult">
+        <include refid="selectBillsVo"/>
+        where id = #{id}
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="selectBillsList" parameterType="Bills"
+            resultMap="BillsResult">
+        <include refid="selectBillsVo"/>
+        <where>
+            <if test="orderNo != null and orderNo != ''"> and order_no =
+                #{orderNo}</if>
+            <if test="platformOrderNo != null and platformOrderNo != ''">
+                and platform_order_no = #{platformOrderNo}</if>
+            <if test="buyer != null and buyer != ''"> and buyer =
+                #{buyer}</if>
+            <if test="paymentType != null and paymentType != ''"> and
+                payment_type = #{paymentType}</if>
+            <if test="status != null and status != ''"> and status =
+                #{status}</if>
+            <if test="airline != null and airline != ''"> and airline =
+                #{airline}</if>
+        </where>
+    </select>
+
+    <!-- 新增 -->
+    <insert id="insertBills" parameterType="Bills" useGeneratedKeys="true"
+            keyProperty="id">
+        insert into bills
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">order_no,</if>
+            <if test="platformOrderNo != null">platform_order_no,</if>
+            <if test="buyer != null">buyer,</if>
+            <if test="paymentType != null">payment_type,</if>
+            <if test="currency != null">currency,</if>
+            <if test="amount != null">amount,</if>
+            <if test="depositAccount != null">deposit_account,</if>
+            <if test="creditLimit != null">credit_limit,</if>
+            <if test="creditAccount != null">credit_account,</if>
+            <if test="cashAccount != null">cash_account,</if>
+            <if test="tempCreditAccount != null">temp_credit_account,</if>
+            <if test="cashWithdrawalLimit !=
+  null">cash_withdrawal_limit,</if>
+            <if test="availableBalance != null">available_balance,</if>
+            <if test="transactionTime != null">transaction_time,</if>
+            <if test="status != null">status,</if>
+            <if test="airline != null">airline,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="platformOrderNo != null">#{platformOrderNo},</if>
+            <if test="buyer != null">#{buyer},</if>
+            <if test="paymentType != null">#{paymentType},</if>
+            <if test="currency != null">#{currency},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="depositAccount != null">#{depositAccount},</if>
+            <if test="creditLimit != null">#{creditLimit},</if>
+            <if test="creditAccount != null">#{creditAccount},</if>
+            <if test="cashAccount != null">#{cashAccount},</if>
+            <if test="tempCreditAccount != null">#{tempCreditAccount},</if>
+            <if test="cashWithdrawalLimit !=
+  null">#{cashWithdrawalLimit},</if>
+            <if test="availableBalance != null">#{availableBalance},</if>
+            <if test="transactionTime != null">#{transactionTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="airline != null">#{airline},</if>
+        </trim>
+    </insert>
+
+    <!-- 批量新增（重要！用于Excel导入） -->
+    <insert id="batchInsertBills" parameterType="java.util.List">
+        insert into bills (order_no, platform_order_no, buyer, payment_type,
+        currency, amount,
+        deposit_account, credit_limit, credit_account,
+        cash_account,
+        temp_credit_account, cash_withdrawal_limit,
+        available_balance,
+        transaction_time, status, airline)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderNo}, #{item.platformOrderNo}, #{item.buyer},
+            #{item.paymentType},
+            #{item.currency}, #{item.amount}, #{item.depositAccount},
+            #{item.creditLimit},
+            #{item.creditAccount}, #{item.cashAccount},
+            #{item.tempCreditAccount},
+            #{item.cashWithdrawalLimit}, #{item.availableBalance},
+            #{item.transactionTime},
+            #{item.status}, #{item.airline})
+        </foreach>
+    </insert>
+
+    <!-- 修改 -->
+    <update id="updateBills" parameterType="Bills">
+        update bills
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="platformOrderNo != null">platform_order_no =
+                #{platformOrderNo},</if>
+            <if test="buyer != null">buyer = #{buyer},</if>
+            <if test="paymentType != null">payment_type =
+                #{paymentType},</if>
+            <if test="currency != null">currency = #{currency},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="depositAccount != null">deposit_account =
+                #{depositAccount},</if>
+            <if test="creditLimit != null">credit_limit =
+                #{creditLimit},</if>
+            <if test="creditAccount != null">credit_account =
+                #{creditAccount},</if>
+            <if test="cashAccount != null">cash_account =
+                #{cashAccount},</if>
+            <if test="tempCreditAccount != null">temp_credit_account =
+                #{tempCreditAccount},</if>
+            <if test="cashWithdrawalLimit != null">cash_withdrawal_limit =
+                #{cashWithdrawalLimit},</if>
+            <if test="availableBalance != null">available_balance =
+                #{availableBalance},</if>
+            <if test="transactionTime != null">transaction_time =
+                #{transactionTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="airline != null">airline = #{airline},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!-- 删除单条 -->
+    <delete id="deleteBillsById" parameterType="Long">
+        delete from bills where id = #{id}
+    </delete>
+
+    <!-- 批量删除 -->
+    <delete id="deleteBillsByIds" parameterType="Long">
+        delete from bills where id in
+        <foreach item="id" collection="array" open="(" separator=","
+                 close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 标记一进一出订单 -->
+    <update id="markInOutOrders">
+        update bills
+        set status = '一进一出'
+        where platform_order_no in (
+            select platform_order_no
+            from bills
+            where payment_type in ('Purchase', 'Refund')
+            group by platform_order_no
+            having
+                count(case when payment_type = 'Purchase' then 1 end) =
+                count(case when payment_type = 'Refund' then 1 end)
+               and count(case when payment_type = 'Purchase' then 1 end) >
+                   0
+               and abs(sum(amount)) &lt; 0.01
+        )
+    </update>
+
+    <!-- 查询一进一出订单数量 -->
+    <select id="countInOutOrders" resultType="int">
+        select count(*) from bills where status = '一进一出'
+    </select>
+
+    <!-- 删除一进一出中金额为0的记录 -->
+    <delete id="deleteZeroAmountInOutOrders">
+        delete from bills
+        where status = '一进一出'
+          and amount = 0
+    </delete>
+
+    <!-- 删除账单中金额为0的记录 -->
+    <delete id="deleteZeroAmountOrders">
+        delete from bills
+        where amount = 0
+    </delete>
+
+    <!-- 查询一进一出报表数据 -->
+    <select id="selectInOutOrdersReport" resultMap="BillsResult">
+        <include refid="selectBillsVo"/>
+        where status = '一进一出'
+        order by platform_order_no, transaction_time
+    </select>
+
+    <!-- 查询多P多R报表数据 -->
+    <select id="selectMultiPRReport" resultType="java.util.Map">
+        select
+            platform_order_no as "platformOrderNo",
+            count(case when payment_type = 'Purchase' then 1 end) as
+                                 "purchaseCount",
+            count(case when payment_type = 'Refund' then 1 end) as
+                                 "refundCount",
+            sum(case when payment_type = 'Purchase' then amount else 0 end)
+                as "purchaseTotal",
+            sum(case when payment_type = 'Refund' then amount else 0 end) as
+                                 "refundTotal",
+            sum(amount) as "netAmount",
+            count(*) as "totalRecords"
+        from bills
+        where payment_type in ('Purchase', 'Refund')
+          and amount != 0
+        group by platform_order_no
+        having
+            count(case when payment_type = 'Purchase' then 1 end) >= 2
+           and count(case when payment_type = 'Refund' then 1 end) >= 1
+           and count(distinct payment_type) = 2
+        order by platform_order_no
+    </select>
+
+    <!--多p多r更新为多进多出 -->
+    <update id="markMultiPROrders">
+        UPDATE bills
+        SET status = '多进多出'
+        WHERE platform_order_no IN (
+            SELECT platform_order_no
+            FROM bills
+            WHERE payment_type IN ('Purchase', 'Refund')
+              AND amount != 0
+        GROUP BY platform_order_no
+        HAVING
+            COUNT(CASE WHEN payment_type = 'Purchase' THEN 1 END) >= 2
+           AND COUNT(CASE WHEN payment_type = 'Refund' THEN 1 END) >= 1
+           AND COUNT(DISTINCT payment_type) = 2
+            )
+           AND status IS NULL  -- 只标记未标记的订单，避免覆盖"一进一出"
+    </update>
+
+    <!--多p多r详细订单查看 -->
+    <select id="selectMultiPRDetailReport" resultType="java.util.Map">
+        SELECT
+            b.id,
+            b.order_no AS "orderNo",
+            b.platform_order_no AS "platformOrderNo",
+            b.buyer,
+            b.payment_type AS "paymentType",
+            b.currency,
+            b.amount,
+            b.transaction_time AS "transactionTime",
+            b.status,
+            COUNT(CASE WHEN payment_type = 'Purchase' THEN 1 END) OVER (PARTITION
+  BY platform_order_no) AS "purchaseCount",
+            COUNT(CASE WHEN payment_type = 'Refund' THEN 1 END) OVER (PARTITION BY
+   platform_order_no) AS "refundCount",
+            SUM(CASE WHEN payment_type = 'Purchase' THEN amount ELSE 0 END) OVER
+            (PARTITION BY platform_order_no) AS "purchaseTotal",
+            SUM(CASE WHEN payment_type = 'Refund' THEN amount ELSE 0 END) OVER
+            (PARTITION BY platform_order_no) AS "refundTotal",
+            SUM(amount) OVER (PARTITION BY platform_order_no) AS "netAmount",
+            COUNT(*) OVER (PARTITION BY platform_order_no) AS "totalRecords"
+        FROM bills b
+        WHERE b.platform_order_no IN (
+            SELECT platform_order_no
+            FROM bills
+            WHERE payment_type IN ('Purchase', 'Refund')
+              AND amount != 0
+        GROUP BY platform_order_no
+        HAVING
+            COUNT(CASE WHEN payment_type = 'Purchase' THEN 1 END) >= 2
+           AND COUNT(CASE WHEN payment_type = 'Refund' THEN 1 END) >= 1
+           AND COUNT(DISTINCT payment_type) = 2
+            )
+        ORDER BY b.platform_order_no, b.transaction_time
+    </select>
+
+    <!-- 查询全部账单 -->
+    <select id="selectAllBills" resultMap="BillsResult">
+        SELECT
+            id, order_no, platform_order_no, buyer, payment_type, currency, amount,
+            deposit_account, credit_limit, credit_account, cash_account,
+            temp_credit_account, cash_withdrawal_limit, available_balance,
+            transaction_time, status, airline, created_at
+        FROM bills
+        ORDER BY transaction_time DESC
+    </select>
+
+    <!-- 票款利润表与账单匹配成功 -->
+    <select id="selectTicketProfitMatchedReport" resultType="java.util.HashMap">
+        SELECT
+            b.platform_order_no AS "billsOrderNo",
+            tp.order_num AS "tpOrderNum",
+            tp.x_product_order_num AS "xProductOrderNum",
+            tp.child_order_num AS "childOrderNum",
+            tp.infant_order_num AS "infantOrderNum",
+            tp.passenger_name AS "passengerName",
+            tp.airline AS "airline",
+            tp.cny_receivable AS "cnyReceivable",
+            b.amount AS "billsAmount"
+        FROM bills b
+                 INNER JOIN ticket_profit tp ON b.platform_order_no IN (
+                                                                        tp.order_num,
+                                                                        tp.x_product_order_num,
+                                                                        tp.child_order_num,
+                                                                        tp.infant_order_num
+            )
+        ORDER BY b.platform_order_no
+    </select>
+
+    <!-- 票款利润表与账单匹配失败 -->
+    <select id="selectTicketProfitUnmatchedReport" resultType="java.util.HashMap">
+        SELECT
+            tp.order_num AS "orderNum",
+            tp.x_product_order_num AS "xProductOrderNum",
+            tp.child_order_num AS "childOrderNum",
+            tp.infant_order_num AS "infantOrderNum",
+            tp.passenger_name AS "passengerName",
+            tp.airline AS "airline",
+            tp.cny_receivable AS "cnyReceivable",
+            tp.transaction_time AS "transactionTime"
+        FROM ticket_profit tp
+        WHERE NOT EXISTS (
+            SELECT 1 FROM bills b
+            WHERE b.platform_order_no IN (
+                                          tp.order_num,
+                                          tp.x_product_order_num,
+                                          tp.child_order_num,
+                                          tp.infant_order_num
+                )
+        )
+        ORDER BY tp.transaction_time DESC
+    </select>
+
+    <!-- 辅营利润表与账单匹配成功 -->
+    <select id="selectExtraProfitMatchedReport" resultType="java.util.HashMap">
+        SELECT
+            b.platform_order_no AS "billsOrderNo",
+            ep.order_num AS "epOrderNum",
+            ep.ancillary_order_num AS "ancillaryOrderNum",
+            ep.passenger_name AS "passengerName",
+            ep.airline AS "airline",
+            ep.platform_receivable_cny AS "platformReceivableCny",
+            b.amount AS "billsAmount"
+        FROM bills b
+                 INNER JOIN extra_profit ep ON b.platform_order_no IN (
+                                                                       ep.order_num,
+                                                                       ep.ancillary_order_num
+            )
+        ORDER BY b.platform_order_no
+    </select>
+
+    <!-- 辅营利润表与账单匹配失败 -->
+    <select id="selectExtraProfitUnmatchedReport" resultType="java.util.HashMap">
+        SELECT
+            ep.order_num AS "orderNum",
+            ep.ancillary_order_num AS "ancillaryOrderNum",
+            ep.passenger_name AS "passengerName",
+            ep.airline AS "airline",
+            ep.platform_receivable_cny AS "platformReceivableCny",
+            ep.payment_time AS "paymentTime",
+            ep.platform AS "platform"
+        FROM extra_profit ep
+        WHERE ep.platform = 'traveloka-USD'
+          AND NOT EXISTS (
+            SELECT 1 FROM bills b
+            WHERE b.platform_order_no = ep.ancillary_order_num
+        )
+        ORDER BY ep.payment_time DESC
+    </select>
+
+    <!-- 改签利润表与账单匹配成功 -->
+    <select id="selectFlightChangeMatchedReport" resultType="java.util.HashMap">
+        SELECT
+            b.platform_order_no AS "billsOrderNo",
+            fc.order_num AS "fcOrderNum",
+            fc.rebooking_order_num AS "rebookingOrderNum",
+            fc.passenger_name AS "passengerName",
+            fc.airline AS "airline",
+            fc.platform_receivable_cny AS "platformReceivableCny",
+            b.amount AS "billsAmount"
+        FROM bills b
+                 INNER JOIN flight_change fc ON b.platform_order_no IN (
+                                                                        fc.order_num,
+                                                                        fc.rebooking_order_num
+            )
+        ORDER BY b.platform_order_no
+    </select>
+
+    <!-- 改签利润表与账单匹配失败（含金额对比） -->
+    <select id="selectFlightChangeUnmatchedReport" resultType="java.util.HashMap">
+        SELECT
+            fc.rebooking_order_num AS "rebookingOrderNum",
+            fc.order_num AS "orderNum",
+            fc.original_amount_bill AS "originalAmountBill",
+            fc.type AS "type",
+            fc.passenger_name AS "passengerName",
+            fc.airline AS "airline",
+            b.order_no AS "billsOrderNo",
+            b.amount AS "billsAmount",
+            CASE
+                WHEN b.order_no IS NULL THEN '未匹配'
+                WHEN ABS(fc.original_amount_bill) = ABS(b.amount) THEN '金额相等'
+                ELSE '金额不等'
+                END AS "matchStatus"
+        FROM flight_change fc
+                 LEFT JOIN bills b ON b.order_no = fc.rebooking_order_num
+        WHERE fc.platform = 'traveloka-USD'
+        ORDER BY "matchStatus", fc.transaction_time DESC
+    </select>
+
+
+</mapper>

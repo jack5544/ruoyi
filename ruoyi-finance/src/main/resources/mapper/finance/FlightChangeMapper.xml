@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.FlightChangeMapper">
+
+    <!-- 结果映射 -->
+    <resultMap type="FlightChange" id="FlightChangeResult">
+        <result property="id"    column="id"    />
+        <result property="transactionTime"    column="transaction_time"
+        />
+        <result property="platform"    column="platform"    />
+        <result property="orderNum"    column="order_num"    />
+        <result property="rebookingOrderNum"    column="rebooking_order_num"
+        />
+        <result property="type"    column="type"    />
+        <result property="platformReceivable"
+                column="platform_receivable"    />
+        <result property="platformReceivableCny"
+                column="platform_receivable_cny"    />
+        <result property="originalAmountBill"
+                column="original_amount_bill"    />
+        <result property="originalCurrencyBill"
+                column="original_currency_bill"    />
+        <result property="cnyReceivableBill"    column="cny_receivable_bill"
+        />
+        <result property="ticketNum"    column="ticket_num"    />
+        <result property="airline"    column="airline"    />
+        <result property="departureTime"    column="departure_time"    />
+        <result property="flightNum"    column="flight_num"    />
+        <result property="priceAdjustType"    column="price_adjust_type"
+        />
+        <result property="businessType"    column="business_type"    />
+        <result property="passengerName"    column="passenger_name"    />
+    </resultMap>
+
+    <!-- 通用查询字段 -->
+    <sql id="selectFlightChangeVo">
+        select id, transaction_time, platform, order_num,
+               rebooking_order_num, type,
+               platform_receivable, platform_receivable_cny,
+               original_amount_bill,
+               original_currency_bill, cny_receivable_bill, ticket_num,
+               airline,
+               departure_time, flight_num, price_adjust_type, business_type,
+               passenger_name
+        from flight_change
+    </sql>
+
+    <!-- 查询单条 -->
+    <select id="selectFlightChangeById" parameterType="Long"
+            resultMap="FlightChangeResult">
+        <include refid="selectFlightChangeVo"/>
+        where id = #{id}
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="selectFlightChangeList" parameterType="FlightChange"
+            resultMap="FlightChangeResult">
+        <include refid="selectFlightChangeVo"/>
+        <where>
+            <if test="platform != null and platform != ''"> and platform =
+                #{platform}</if>
+            <if test="orderNum != null and orderNum != ''"> and order_num =
+                #{orderNum}</if>
+            <if test="airline != null and airline != ''"> and airline =
+                #{airline}</if>
+            <if test="type != null and type != ''"> and type = #{type}</if>
+        </where>
+    </select>
+
+    <!-- 新增 -->
+    <insert id="insertFlightChange" parameterType="FlightChange"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into flight_change
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="transactionTime != null">transaction_time,</if>
+            <if test="platform != null">platform,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="rebookingOrderNum != null">rebooking_order_num,</if>
+            <if test="type != null">type,</if>
+            <if test="platformReceivable != null">platform_receivable,</if>
+            <if test="platformReceivableCny !=
+  null">platform_receivable_cny,</if>
+            <if test="originalAmountBill != null">original_amount_bill,</if>
+            <if test="originalCurrencyBill !=
+  null">original_currency_bill,</if>
+            <if test="cnyReceivableBill != null">cny_receivable_bill,</if>
+            <if test="ticketNum != null">ticket_num,</if>
+            <if test="airline != null">airline,</if>
+            <if test="departureTime != null">departure_time,</if>
+            <if test="flightNum != null">flight_num,</if>
+            <if test="priceAdjustType != null">price_adjust_type,</if>
+            <if test="businessType != null">business_type,</if>
+            <if test="passengerName != null">passenger_name,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="transactionTime != null">#{transactionTime},</if>
+            <if test="platform != null">#{platform},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="rebookingOrderNum != null">#{rebookingOrderNum},</if>
+            <if test="type != null">#{type},</if>
+            <if test="platformReceivable !=
+  null">#{platformReceivable},</if>
+            <if test="platformReceivableCny !=
+  null">#{platformReceivableCny},</if>
+            <if test="originalAmountBill !=
+  null">#{originalAmountBill},</if>
+            <if test="originalCurrencyBill !=
+  null">#{originalCurrencyBill},</if>
+            <if test="cnyReceivableBill != null">#{cnyReceivableBill},</if>
+            <if test="ticketNum != null">#{ticketNum},</if>
+            <if test="airline != null">#{airline},</if>
+            <if test="departureTime != null">#{departureTime},</if>
+            <if test="flightNum != null">#{flightNum},</if>
+            <if test="priceAdjustType != null">#{priceAdjustType},</if>
+            <if test="businessType != null">#{businessType},</if>
+            <if test="passengerName != null">#{passengerName},</if>
+        </trim>
+    </insert>
+
+    <!-- 批量新增（重要！用于Excel导入） -->
+    <insert id="batchInsertFlightChange" parameterType="java.util.List">
+        insert into flight_change (transaction_time, platform, order_num,
+        rebooking_order_num, type,
+        platform_receivable,
+        platform_receivable_cny, original_amount_bill,
+        original_currency_bill,
+        cny_receivable_bill, ticket_num, airline,
+        departure_time, flight_num,
+        price_adjust_type, business_type, passenger_name)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.transactionTime}, #{item.platform}, #{item.orderNum},
+            #{item.rebookingOrderNum},
+            #{item.type}, #{item.platformReceivable},
+            #{item.platformReceivableCny}, #{item.originalAmountBill},
+            #{item.originalCurrencyBill}, #{item.cnyReceivableBill},
+            #{item.ticketNum}, #{item.airline},
+            #{item.departureTime}, #{item.flightNum},
+            #{item.priceAdjustType}, #{item.businessType}, #{item.passengerName})
+        </foreach>
+    </insert>
+
+    <!-- 修改 -->
+    <update id="updateFlightChange" parameterType="FlightChange">
+        update flight_change
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="transactionTime != null">transaction_time =
+                #{transactionTime},</if>
+            <if test="platform != null">platform = #{platform},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="rebookingOrderNum != null">rebooking_order_num =
+                #{rebookingOrderNum},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="platformReceivable != null">platform_receivable =
+                #{platformReceivable},</if>
+            <if test="platformReceivableCny != null">platform_receivable_cny
+                = #{platformReceivableCny},</if>
+            <if test="originalAmountBill != null">original_amount_bill =
+                #{originalAmountBill},</if>
+            <if test="originalCurrencyBill != null">original_currency_bill =
+                #{originalCurrencyBill},</if>
+            <if test="cnyReceivableBill != null">cny_receivable_bill =
+                #{cnyReceivableBill},</if>
+            <if test="ticketNum != null">ticket_num = #{ticketNum},</if>
+            <if test="airline != null">airline = #{airline},</if>
+            <if test="departureTime != null">departure_time =
+                #{departureTime},</if>
+            <if test="flightNum != null">flight_num = #{flightNum},</if>
+            <if test="priceAdjustType != null">price_adjust_type =
+                #{priceAdjustType},</if>
+            <if test="businessType != null">business_type =
+                #{businessType},</if>
+            <if test="passengerName != null">passenger_name =
+                #{passengerName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!-- 删除单条 -->
+    <delete id="deleteFlightChangeById" parameterType="Long">
+        delete from flight_change where id = #{id}
+    </delete>
+
+    <!-- 批量删除 -->
+    <delete id="deleteFlightChangeByIds" parameterType="Long">
+        delete from flight_change where id in
+        <foreach item="id" collection="array" open="(" separator=","
+                 close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 数据清洗：删除 platform_receivable = 0 的记录 -->
+    <delete id="cleanFlightChangeData">
+        delete from flight_change where platform_receivable = 0
+    </delete>
+
+</mapper>

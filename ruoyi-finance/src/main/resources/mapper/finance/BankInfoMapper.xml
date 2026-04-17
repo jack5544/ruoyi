@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.finance.mapper.BankInfoMapper">
+
+    <resultMap type="BankInfo" id="BankInfoResult">
+        <result property="id"              column="id" />
+        <result property="bankName"        column="bank_name" />
+        <result property="headerRow"       column="header_row" />
+        <result property="dataStartRow"    column="data_start_row" />
+        <result property="dateCol"         column="date_col" />
+        <result property="dateFormat"      column="date_format" />
+        <result property="incomeCol"       column="income_col" />
+        <result property="expenseCol"      column="expense_col" />
+        <result property="balanceCol"      column="balance_col" />
+        <result property="counterpartCol"  column="counterpart_col" />
+        <result property="summaryCol"      column="summary_col" />
+        <result property="remarkCol"       column="remark_col" />
+        <result property="amountFormat"    column="amount_format" />
+        <result property="emptyAmount"     column="empty_amount" />
+        <result property="status"          column="status" />
+        <result property="createBy"        column="create_by" />
+        <result property="createTime"      column="create_time" />
+        <result property="updateBy"        column="update_by" />
+        <result property="updateTime"      column="update_time" />
+        <result property="remark"          column="remark" />
+    </resultMap>
+
+    <sql id="selectBankInfoVo">
+        select id, bank_name, header_row, data_start_row, date_col, date_format,
+               income_col, expense_col, balance_col, counterpart_col, summary_col, remark_col,
+               amount_format, empty_amount, status, create_by, create_time, update_by, update_time, remark
+        from bank_info
+    </sql>
+
+    <select id="selectBankInfoById" parameterType="Long" resultMap="BankInfoResult">
+        <include refid="selectBankInfoVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectBankInfoList" parameterType="BankInfo" resultMap="BankInfoResult">
+        <include refid="selectBankInfoVo"/>
+        <where>
+            <if test="bankName != null and bankName != ''"> and bank_name like '%' || #{bankName} || '%'</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+        </where>
+        order by id
+    </select>
+
+    <insert id="insertBankInfo" parameterType="BankInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into bank_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bankName != null">bank_name,</if>
+            <if test="headerRow != null">header_row,</if>
+            <if test="dataStartRow != null">data_start_row,</if>
+            <if test="dateCol != null">date_col,</if>
+            <if test="dateFormat != null">date_format,</if>
+            <if test="incomeCol != null">income_col,</if>
+            <if test="expenseCol != null">expense_col,</if>
+            <if test="balanceCol != null">balance_col,</if>
+            <if test="counterpartCol != null">counterpart_col,</if>
+            <if test="summaryCol != null">summary_col,</if>
+            <if test="remarkCol != null">remark_col,</if>
+            <if test="amountFormat != null">amount_format,</if>
+            <if test="emptyAmount != null">empty_amount,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            create_time,
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bankName != null">#{bankName},</if>
+            <if test="headerRow != null">#{headerRow},</if>
+            <if test="dataStartRow != null">#{dataStartRow},</if>
+            <if test="dateCol != null">#{dateCol},</if>
+            <if test="dateFormat != null">#{dateFormat},</if>
+            <if test="incomeCol != null">#{incomeCol},</if>
+            <if test="expenseCol != null">#{expenseCol},</if>
+            <if test="balanceCol != null">#{balanceCol},</if>
+            <if test="counterpartCol != null">#{counterpartCol},</if>
+            <if test="summaryCol != null">#{summaryCol},</if>
+            <if test="remarkCol != null">#{remarkCol},</if>
+            <if test="amountFormat != null">#{amountFormat},</if>
+            <if test="emptyAmount != null">#{emptyAmount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            CURRENT_TIMESTAMP,
+        </trim>
+    </insert>
+
+    <update id="updateBankInfo" parameterType="BankInfo">
+        update bank_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="bankName != null">bank_name = #{bankName},</if>
+            <if test="headerRow != null">header_row = #{headerRow},</if>
+            <if test="dataStartRow != null">data_start_row = #{dataStartRow},</if>
+            <if test="dateCol != null">date_col = #{dateCol},</if>
+            <if test="dateFormat != null">date_format = #{dateFormat},</if>
+            <if test="incomeCol != null">income_col = #{incomeCol},</if>
+            <if test="expenseCol != null">expense_col = #{expenseCol},</if>
+            <if test="balanceCol != null">balance_col = #{balanceCol},</if>
+            <if test="counterpartCol != null">counterpart_col = #{counterpartCol},</if>
+            <if test="summaryCol != null">summary_col = #{summaryCol},</if>
+            <if test="remarkCol != null">remark_col = #{remarkCol},</if>
+            <if test="amountFormat != null">amount_format = #{amountFormat},</if>
+            <if test="emptyAmount != null">empty_amount = #{emptyAmount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = CURRENT_TIMESTAMP,
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBankInfoById" parameterType="Long">
+        delete from bank_info where id = #{id}
+    </delete>
+
+    <delete id="deleteBankInfoByIds" parameterType="Long">
+        delete from bank_info where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>
