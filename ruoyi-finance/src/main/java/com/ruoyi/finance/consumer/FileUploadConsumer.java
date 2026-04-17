@@ -4,9 +4,11 @@ import com.ruoyi.finance.config.RabbitMQConfig;
 import com.ruoyi.finance.domain.*;
 import com.ruoyi.finance.message.UploadMessage;
 import com.ruoyi.finance.service.*;
+import com.rabbitmq.client.Channel;
 import org.apache.poi.ss.usermodel.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -14,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -48,16 +51,19 @@ public class FileUploadConsumer {
 
     /**
      * 监听票款利润表上传的消息队列，处理上传的文件
+     * @param uploadMessage
      * @param message
+     * @param channel
      */
     @RabbitListener(queues = RabbitMQConfig.TICKET_PROFIT_QUEUE)
-    public void handleTicketProfitUpload(UploadMessage message){
+    public void handleTicketProfitUpload(UploadMessage uploadMessage, Message message, Channel channel){
 
         //消息中获取任务id和内容
-        String taskId = message.getTaskId();
-        String filePath = message.getFilePath();
+        String taskId = uploadMessage.getTaskId();
+        String filePath = uploadMessage.getFilePath();
+        long deliveryTag = message.getMessageProperties().getDeliveryTag();
 
-        logger.info("开始处理票款利润表上传，任务ID：{}，文件路径：{}", taskId,filePath);
+        logger.info("开始处理票款利润表上传，任务ID：{}，文件路径：{}，deliveryTag：{}", taskId, filePath, deliveryTag);
 
         try{
             //更新状态
@@ -109,12 +115,16 @@ public class FileUploadConsumer {
                 logger.info("临时文件已删除: {}", filePath);
             }
 
+            // 手动确认消息
+            channel.basicAck(deliveryTag, false);
+            logger.info("票款利润表消息已确认，deliveryTag: {}", deliveryTag);
+
         }catch (Exception e) {
             // ========== 异常处理 ==========
             // 如果处理过程中出错了怎么办？
             // - 更新任务状态为"失败"
             // - 记录错误信息
-            // - 前端会显示失败原因
+            // - 拒绝消息，使其进入死信队列
             logger.error("处理票款利润表失败，任务ID: {}", taskId, e);
             uploadTaskService.updateTaskError(taskId, e.getMessage());
 
@@ -123,22 +133,31 @@ public class FileUploadConsumer {
             if (tempFile.exists()) {
                 tempFile.delete();
             }
+
+            // 拒绝消息，不重新入队，使其进入死信队列
+            try {
+                channel.basicNack(deliveryTag, false, false);
+                logger.info("票款利润表消息已拒绝，进入死信队列，deliveryTag: {}", deliveryTag);
+            } catch (IOException ioException) {
+                logger.error("拒绝消息失败，deliveryTag: {}", deliveryTag, ioException);
+            }
         }
     }
 
     /**
      * 监听改签利润表上传的消息队列，处理上传的文件
-     * @param
-     * @return
-     * @throws Exception
+     * @param uploadMessage
+     * @param message
+     * @param channel
      */
     @RabbitListener(queues =  RabbitMQConfig.FLIGHT_CHANGE_QUEUE)
-    public void handleFlightChangeUpload(UploadMessage message){
+    public void handleFlightChangeUpload(UploadMessage uploadMessage, Message message, Channel channel){
 
-        String taskId = message.getTaskId();
-        String filePath = message.getFilePath();
+        String taskId = uploadMessage.getTaskId();
+        String filePath = uploadMessage.getFilePath();
+        long deliveryTag = message.getMessageProperties().getDeliveryTag();
 
-        logger.info("开始处理改签利润表上传，任务ID：{}，文件路径：{}", taskId,filePath);
+        logger.info("开始处理改签利润表上传，任务ID：{}，文件路径：{}，deliveryTag：{}", taskId, filePath, deliveryTag);
 
         try{
             //1.更新状态
@@ -185,6 +204,11 @@ public class FileUploadConsumer {
                 tempFile.delete();
                 logger.info("临时文件已删除: {}", filePath);
             }
+
+            // 手动确认消息
+            channel.basicAck(deliveryTag, false);
+            logger.info("改签利润表消息已确认，deliveryTag: {}", deliveryTag);
+
         }catch (Exception e) {
             logger.error("处理改签利润表失败，任务ID: {}", taskId, e);
             uploadTaskService.updateTaskError(taskId, e.getMessage());
@@ -194,6 +218,14 @@ public class FileUploadConsumer {
                 tempFile.delete();
                 logger.info("临时文件已删除: {}", filePath);
             }
+
+            // 拒绝消息，不重新入队，使其进入死信队列
+            try {
+                channel.basicNack(deliveryTag, false, false);
+                logger.info("改签利润表消息已拒绝，进入死信队列，deliveryTag: {}", deliveryTag);
+            } catch (IOException ioException) {
+                logger.error("拒绝消息失败，deliveryTag: {}", deliveryTag, ioException);
+            }
         }
     }
 
@@ -201,12 +233,13 @@ public class FileUploadConsumer {
     **监听辅营利润表上传的消息队列，处理上传的文件
      */
     @RabbitListener(queues = RabbitMQConfig.EXTRA_PROFIT_QUEUE)
-    public void handleExtraProfitUpload(UploadMessage message) {
+    public void handleExtraProfitUpload(UploadMessage uploadMessage, Message message, Channel channel) {
 
-        String taskId = message.getTaskId();
-        String filePath = message.getFilePath();
+        String taskId = uploadMessage.getTaskId();
+        String filePath = uploadMessage.getFilePath();
+        long deliveryTag = message.getMessageProperties().getDeliveryTag();
 
-        logger.info("开始处理辅营利润表，任务ID: {}, 文件路径: {}", taskId, filePath);
+        logger.info("开始处理辅营利润表，任务ID: {}, 文件路径: {}, deliveryTag: {}", taskId, filePath, deliveryTag);
 
         try {
             // 1. 更新状态为处理中
@@ -254,6 +287,10 @@ public class FileUploadConsumer {
                 logger.info("临时文件已删除: {}", filePath);
             }
 
+            // 手动确认消息
+            channel.basicAck(deliveryTag, false);
+            logger.info("辅营利润表消息已确认，deliveryTag: {}", deliveryTag);
+
     }catch (Exception e){
             logger.error("处理辅营利润表失败，任务ID: {}", taskId, e);
             uploadTaskService.updateTaskError(taskId, e.getMessage());
@@ -262,6 +299,14 @@ public class FileUploadConsumer {
             if (tempFile.exists()) {
                 tempFile.delete();
             }
+
+            // 拒绝消息，不重新入队，使其进入死信队列
+            try {
+                channel.basicNack(deliveryTag, false, false);
+                logger.info("辅营利润表消息已拒绝，进入死信队列，deliveryTag: {}", deliveryTag);
+            } catch (IOException ioException) {
+                logger.error("拒绝消息失败，deliveryTag: {}", deliveryTag, ioException);
+            }
         }
     }
 
@@ -269,12 +314,13 @@ public class FileUploadConsumer {
      * 监听账单表队列
      */
     @RabbitListener(queues = RabbitMQConfig.BILLS_QUEUE)
-    public void handleBillsUpload(UploadMessage message) {
+    public void handleBillsUpload(UploadMessage uploadMessage, Message message, Channel channel) {
 
-        String taskId = message.getTaskId();
-        String filePath = message.getFilePath();
+        String taskId = uploadMessage.getTaskId();
+        String filePath = uploadMessage.getFilePath();
+        long deliveryTag = message.getMessageProperties().getDeliveryTag();
 
-        logger.info("开始处理账单表，任务ID: {}, 文件路径: {}", taskId, filePath);
+        logger.info("开始处理账单表，任务ID: {}, 文件路径: {}, deliveryTag: {}", taskId, filePath, deliveryTag);
 
         try {
             // 1. 更新状态为处理中
@@ -343,6 +389,10 @@ public class FileUploadConsumer {
                 logger.info("临时文件已删除: {}", filePath);
             }
 
+            // 手动确认消息
+            channel.basicAck(deliveryTag, false);
+            logger.info("账单表消息已确认，deliveryTag: {}", deliveryTag);
+
         } catch (Exception e) {
             logger.error("处理账单表失败，任务ID: {}", taskId, e);
             uploadTaskService.updateTaskError(taskId, e.getMessage());
@@ -351,20 +401,32 @@ public class FileUploadConsumer {
             if (tempFile.exists()) {
                 tempFile.delete();
             }
+
+            // 拒绝消息，不重新入队，使其进入死信队列
+            try {
+                channel.basicNack(deliveryTag, false, false);
+                logger.info("账单表消息已拒绝，进入死信队列，deliveryTag: {}", deliveryTag);
+            } catch (IOException ioException) {
+                logger.error("拒绝消息失败，deliveryTag: {}", deliveryTag, ioException);
+            }
         }
     }
 
     /**
      * 监听银行流水上传的消息队列
+     * @param uploadMessage
+     * @param message
+     * @param channel
      */
     @RabbitListener(queues = RabbitMQConfig.BANK_STATEMENT_QUEUE)
-    public void handleBankStatementUpload(UploadMessage message) {
+    public void handleBankStatementUpload(UploadMessage uploadMessage, Message message, Channel channel) {
 
-        String taskId = message.getTaskId();
-        String filePath = message.getFilePath();
-        Long bankId = message.getBankId();
+        String taskId = uploadMessage.getTaskId();
+        String filePath = uploadMessage.getFilePath();
+        Long bankId = uploadMessage.getBankId();
+        long deliveryTag = message.getMessageProperties().getDeliveryTag();
 
-        logger.info("开始处理银行流水，任务ID: {}, bankId: {}, 文件: {}", taskId, bankId, filePath);
+        logger.info("开始处理银行流水，任务ID: {}, bankId: {}, 文件: {}, deliveryTag: {}", taskId, bankId, filePath, deliveryTag);
 
         try {
             uploadTaskService.updateTaskStatus(taskId, "processing");
@@ -404,6 +466,10 @@ public class FileUploadConsumer {
                 logger.info("临时文件已删除: {}", filePath);
             }
 
+            // 手动确认消息
+            channel.basicAck(deliveryTag, false);
+            logger.info("银行流水消息已确认，deliveryTag: {}", deliveryTag);
+
         } catch (Exception e) {
             logger.error("处理银行流水失败，任务ID: {}", taskId, e);
             uploadTaskService.updateTaskError(taskId, e.getMessage());
@@ -411,6 +477,14 @@ public class FileUploadConsumer {
             File tempFile = new File(filePath);
             if (tempFile.exists()) {
                 tempFile.delete();
+            }
+
+            // 拒绝消息，不重新入队，使其进入死信队列
+            try {
+                channel.basicNack(deliveryTag, false, false);
+                logger.info("银行流水消息已拒绝，进入死信队列，deliveryTag: {}", deliveryTag);
+            } catch (IOException ioException) {
+                logger.error("拒绝消息失败，deliveryTag: {}", deliveryTag, ioException);
             }
         }
     }

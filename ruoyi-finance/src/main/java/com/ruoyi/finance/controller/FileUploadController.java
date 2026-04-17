@@ -6,6 +6,7 @@ import com.ruoyi.finance.service.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.io.File;
 import java.io.IOException;
@@ -63,6 +64,7 @@ public class FileUploadController {
     /**
      * 上传票款利润表
      */
+    @PreAuthorize("@ss.hasPermi('finance:upload:ticketProfit')")
     @PostMapping("/ticketProfit")
     public AjaxResult uploadTicketProfit(@RequestParam("file") MultipartFile file)
     {
@@ -127,6 +129,7 @@ public class FileUploadController {
     /**
      * 上传改签利润表
      */
+    @PreAuthorize("@ss.hasPermi('finance:upload:flightChange')")
     @PostMapping("/flightChange")
     public AjaxResult uploadFlightChange(@RequestParam("file") MultipartFile file)
     {
@@ -188,6 +191,7 @@ public class FileUploadController {
     /**
      * 上传辅营利润表
      */
+    @PreAuthorize("@ss.hasPermi('finance:upload:extraProfit')")
     @PostMapping("/extraProfit")
     public AjaxResult uploadExtraProfit(@RequestParam("file") MultipartFile file)
     {
@@ -249,6 +253,7 @@ public class FileUploadController {
     /**
      * 上传账单表
      */
+    @PreAuthorize("@ss.hasPermi('finance:upload:bills')")
     @PostMapping("/bills")
     public AjaxResult uploadBills(@RequestParam("file") MultipartFile file)
     {
@@ -310,6 +315,7 @@ public class FileUploadController {
     /**
      * 查询任务进度
      */
+    @PreAuthorize("@ss.hasPermi('finance:upload:query')")
     @GetMapping("/task/{taskId}")
     public AjaxResult getTaskProgress(@PathVariable String taskId){
         try{
@@ -344,6 +350,7 @@ public class FileUploadController {
     /**
      * 生成一进一出报表
      */
+    @PreAuthorize("@ss.hasPermi('finance:report:inOut')")
     @GetMapping("/bills/inOutReport")
     public void getInOutReport(HttpServletResponse response)
     {
@@ -403,6 +410,7 @@ public class FileUploadController {
     /**
      * 生成多P多R报表
      */
+    @PreAuthorize("@ss.hasPermi('finance:report:multiPR')")
     @GetMapping("/bills/multiPRReport")
     public void getMultiPRReport(HttpServletResponse response)
     {
@@ -462,6 +470,7 @@ public class FileUploadController {
     /**
      * 导出全部账单
      */
+    @PreAuthorize("@ss.hasPermi('finance:report:all')")
     @GetMapping("/bills/allReport")
     public void getAllBillsReport(HttpServletResponse response)
     {
@@ -520,6 +529,7 @@ public class FileUploadController {
     /**
      * 导出票款利润表匹配成功报表
      */
+    @PreAuthorize("@ss.hasPermi('finance:reconcile:ticketProfitMatched')")
     @GetMapping("/reconcile/ticketProfitMatched")
     public void getTicketProfitMatchedReport(HttpServletResponse response)
     {
@@ -572,6 +582,7 @@ public class FileUploadController {
     /**
      * 导出票款利润表匹配失败报表
      */
+    @PreAuthorize("@ss.hasPermi('finance:reconcile:ticketProfitUnmatched')")
     @GetMapping("/reconcile/ticketProfitUnmatched")
     public void getTicketProfitUnmatchedReport(HttpServletResponse response)
     {
@@ -623,6 +634,7 @@ public class FileUploadController {
     /**
      * 导出辅营利润表匹配成功报表
      */
+    @PreAuthorize("@ss.hasPermi('finance:reconcile:extraProfitMatched')")
     @GetMapping("/reconcile/extraProfitMatched")
     public void getExtraProfitMatchedReport(HttpServletResponse response)
     {
@@ -673,6 +685,7 @@ public class FileUploadController {
     /**
      * 导出辅营利润表匹配失败报表
      */
+    @PreAuthorize("@ss.hasPermi('finance:reconcile:extraProfitUnmatched')")
     @GetMapping("/reconcile/extraProfitUnmatched")
     public void getExtraProfitUnmatchedReport(HttpServletResponse response)
     {
@@ -723,6 +736,7 @@ public class FileUploadController {
     /**
      * 导出改签利润表匹配成功报表
      */
+    @PreAuthorize("@ss.hasPermi('finance:reconcile:flightChangeMatched')")
     @GetMapping("/reconcile/flightChangeMatched")
     public void getFlightChangeMatchedReport(HttpServletResponse response)
     {
@@ -773,6 +787,7 @@ public class FileUploadController {
     /**
      * 导出改签利润表匹配失败报表
      */
+    @PreAuthorize("@ss.hasPermi('finance:reconcile:flightChangeUnmatched')")
     @GetMapping("/reconcile/flightChangeUnmatched")
     public void getFlightChangeUnmatchedReport(HttpServletResponse response)
     {
